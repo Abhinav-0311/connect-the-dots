@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FDFBF7" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111215" />
+  <title>Connect the Dots — Slop Studios</title>
+  <meta name="description" content="Close boxes, chain extra turns, and try five twists on Dots &amp; Boxes. Play solo vs AI, pass &amp; play, or share a room code." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Connect the Dots — Slop Studios" />
+  <meta property="og:description" content="Close boxes, chain extra turns, and try five twists on Dots &amp; Boxes." />
+  <meta property="og:image" content="/assets/logo.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Connect the Dots — Slop Studios" />
+  <meta name="twitter:description" content="Close boxes, chain extra turns, and try five twists on Dots &amp; Boxes." />
+  <meta name="twitter:image" content="/assets/logo.jpg" />
+  <link rel="icon" type="image/jpeg" href="/assets/icon.jpg" />
+  <link rel="apple-touch-icon" href="/assets/icon.jpg" />
+  <script>
+    let appearance = 'dark';
+    try {
+      const saved = localStorage.getItem('dots-appearance');
+      if (saved === 'light' || saved === 'dark' || saved === 'system') appearance = saved;
+    } catch {}
+    const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const isDark = appearance === 'dark' || (appearance === 'system' && systemDark);
+    document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+  </script>
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="/net-config.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- COMPACT SLOP STUDIOS HEADER (MATCHES TRACK AND FIELD) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="homeBtn" class="brand-btn" type="button" aria-label="Connect the Dots home">
+          <img class="slop-mascot" src="/assets/slop-logo.webp" alt="Slop Studios" width="32" height="32" />
+          <span class="brand-title">Connect the Dots</span>
+        </button>
+
+        <span id="statusPill" class="status-pill hidden" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusText">Connecting</span>
+        </span>
+      </div>
+
+      <div class="topbar-right">
+        <button id="roomBadgeBtn" class="room-chip hidden" type="button" aria-label="Copy room invite link">
+          <span class="room-label">ROOM</span>
+          <strong id="roomCodeText">-----</strong>
+        </button>
+
+        <button id="soundToggleBtn" class="icon-btn" type="button" aria-label="Mute sound" title="Sound">
+          <svg id="soundOnIcon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="soundOffIcon" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+
+        <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Switch to light theme" title="Theme">
+          <svg id="themeSunIcon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="themeMoonIcon" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="toastBanner" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- SCREEN 1: HOME / MODE SELECTOR -->
+    <main id="selectorScreen" class="screen screen-selector">
+      <section class="hero-strip">
+        <div class="hero-copy">
+          <h1 class="hero-heading">Connect the Dots</h1>
+          <p class="hero-rule">Tap an edge. Close a box to score and take another turn.</p>
+          <div class="hero-actions">
+            <button id="quickPlayClassicBtn" class="btn-primary" type="button">Play Classic →</button>
+            <span class="hero-record">
+              Matches <b id="statMatches">0</b> · Wins <b id="statWins">0</b> · Streak <b id="statStreak">0</b>
+            </span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <img src="/assets/icon.jpg" alt="" width="112" height="112" />
+        </div>
+      </section>
+
+      <section id="modeGrid" class="mode-grid" aria-label="Game modes"></section>
+
+      <div class="more-games-row">
+        <a id="playMoreGamesBtn" class="more-games-btn" href="https://slop-studios.vercel.app/#games" target="_blank" rel="noopener noreferrer">PLAY MORE GAMES →</a>
+      </div>
+    </main>
+
+    <!-- SCREEN 2: INVITE LINK ENTRY (?room=CODE) -->
+    <main id="inviteScreen" class="screen screen-center hidden">
+      <div class="panel-card invite-card">
+        <span class="kicker">Invite link</span>
+        <h2>Join room <span id="inviteCodeBadge" class="accent-text">-----</span></h2>
+        <p class="panel-desc">Enter your name to join the match.</p>
+        <div class="form-stack">
+          <label class="input-group">
+            <span>Name</span>
+            <input id="inviteNameInput" type="text" maxlength="16" placeholder="Player 2" autocomplete="nickname" spellcheck="false" enterkeyhint="go" />
+          </label>
+          <button id="inviteJoinBtn" class="btn-primary btn-block" type="button">Join match →</button>
+          <button id="inviteCancelBtn" class="btn-ghost btn-block" type="button">Browse modes instead</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- SETUP / LOBBY DIALOG -->
+    <div id="setupOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="setupModeTitle">
+      <div class="modal-card setup-card">
+        <div class="modal-head">
+          <div>
+            <span id="setupModeTag" class="kicker">Mode</span>
+            <h2 id="setupModeTitle">Classic</h2>
+            <p id="setupModeHint" class="modal-hint"></p>
+          </div>
+          <button id="setupCloseBtn" class="icon-btn" type="button" aria-label="Close setup">✕</button>
+        </div>
+
+        <div class="setup-tabs" role="tablist" aria-label="Play option">
+          <button class="tab-btn active" data-play="ai" role="tab" type="button">vs AI</button>
+          <button class="tab-btn" data-play="local" role="tab" type="button">Pass &amp; Play</button>
+          <button class="tab-btn" data-play="online" role="tab" type="button">Online 1v1</button>
+        </div>
+
+        <div class="setup-body">
+          <div class="setup-row">
+            <label class="input-group">
+              <span>Your name</span>
+              <input id="playerNameInput" type="text" maxlength="16" placeholder="Player 1" autocomplete="nickname" spellcheck="false" />
+            </label>
+            <label id="p2NameGroup" class="input-group hidden">
+              <span>Player 2</span>
+              <input id="p2NameInput" type="text" maxlength="16" placeholder="Player 2" spellcheck="false" />
+            </label>
+          </div>
+
+          <div class="setup-row">
+            <div class="option-group">
+              <span class="opt-label">Grid size</span>
+              <div id="gridSizePills" class="pill-group"></div>
+            </div>
+
+            <div id="aiDiffGroup" class="option-group">
+              <span class="opt-label">AI difficulty</span>
+              <div id="aiDiffPills" class="pill-group">
+                <button class="pill-btn" data-diff="easy" type="button">Easy</button>
+                <button class="pill-btn active" data-diff="normal" type="button">Normal</button>
+                <button class="pill-btn" data-diff="hard" type="button">Hard</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Online room actions -->
+          <div id="onlineControls" class="online-box hidden">
+            <div class="online-actions">
+              <button id="createRoomBtn" class="btn-primary" type="button">Create room</button>
+              <div class="join-inline">
+                <input id="joinCodeInput" type="text" maxlength="6" placeholder="CODE" aria-label="Room code" autocapitalize="characters" spellcheck="false" />
+                <button id="joinRoomBtn" class="btn-secondary" type="button">Join</button>
+              </div>
+            </div>
+            <p class="online-note">Both players need this page open. If online play is unavailable, use vs AI or Pass &amp; Play.</p>
+          </div>
+
+          <!-- Active online waiting lobby -->
+          <div id="lobbyWaiting" class="lobby-wait hidden">
+            <div class="lobby-code-bar">
+              <span>Room code: <strong id="lobbyCodeVal">-----</strong></span>
+              <button id="copyInviteBtn" class="btn-chip" type="button">Copy invite</button>
+            </div>
+            <div id="inviteFallbackWrap" class="invite-fallback hidden">
+              <label class="input-group">
+                <span>Invite link (copy manually)</span>
+                <input id="inviteFallbackInput" type="text" readonly />
+              </label>
+            </div>
+            <div class="lobby-seats">
+              <div id="seat0Card" class="seat-card p1">
+                <span class="seat-badge">P1</span>
+                <div class="seat-meta">
+                  <strong id="seat0Name">Waiting for player</strong>
+                  <small id="seat0Status">—</small>
+                </div>
+              </div>
+              <span class="vs-tag">VS</span>
+              <div id="seat1Card" class="seat-card p2">
+                <span class="seat-badge">P2</span>
+                <div class="seat-meta">
+                  <strong id="seat1Name">Waiting for player</strong>
+                  <small id="seat1Status">Share room code</small>
+                </div>
+              </div>
+            </div>
+            <div class="lobby-btns">
+              <button id="readyBtn" class="btn-primary btn-block" type="button">Ready</button>
+              <button id="leaveLobbyBtn" class="btn-ghost" type="button">Leave</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="setupFooter" class="modal-foot">
+          <button id="startLocalBtn" class="btn-primary btn-block" type="button">Start match →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: LIVE GAMEPLAY HUD -->
+    <main id="gameScreen" class="screen screen-game hidden">
+      <div class="game-top-hud">
+        <div id="p0Card" class="player-card p1 active-turn">
+          <div class="player-avatar p1-avatar" id="p0Avatar">P1</div>
+          <div class="player-info">
+            <div class="player-name" id="p0Name">Player 1</div>
+            <div class="player-sub" id="p0Sub">0 boxes</div>
+          </div>
+          <div id="p0TurnBadge" class="turn-badge">Your turn</div>
+        </div>
+
+        <div class="center-score-wrap">
+          <span id="hudModeLabel" class="hud-mode-label">Classic</span>
+          <div class="score-pill">
+            <div class="score-nums">
+              <span id="p0Score" class="s-p1">0</span>
+              <span class="s-dash">–</span>
+              <span id="p1Score" class="s-p2">0</span>
+            </div>
+            <div class="score-meta">
+              <span id="hudTurns">Turn 1</span>
+              <span id="hudTimer" class="hud-timer"></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="p1Card" class="player-card p2">
+          <div class="player-avatar p2-avatar" id="p1Avatar">AI</div>
+          <div class="player-info">
+            <div class="player-name" id="p1Name">Bot</div>
+            <div class="player-sub" id="p1Sub">0 boxes</div>
+          </div>
+          <div id="p1TurnBadge" class="turn-badge waiting">Waiting</div>
+        </div>
+      </div>
+
+      <p id="liveRuleHint" class="live-rule-hint"></p>
+
+      <div class="board-stage">
+        <canvas id="gameCanvas" tabindex="0" aria-label="Connect the Dots board"></canvas>
+        <div id="floatingHint" class="floating-hint hidden"></div>
+      </div>
+
+      <div class="action-strip">
+        <div id="abilityBar" class="ability-bar hidden" role="toolbar" aria-label="Power Grid abilities">
+          <button class="ability-btn" data-ability="doubleDraw" type="button">
+            <kbd>Q</kbd>
+            <span class="ab-label">Double Draw</span>
+            <span class="ab-count" id="abDoubleCount">1</span>
+          </button>
+          <span class="ab-sep" aria-hidden="true">·</span>
+          <button class="ability-btn" data-ability="empCut" type="button">
+            <kbd>W</kbd>
+            <span class="ab-label">EMP Cut</span>
+            <span class="ab-count" id="abEmpCount">1</span>
+          </button>
+          <span class="ab-sep" aria-hidden="true">·</span>
+          <button class="ability-btn" data-ability="bombLine" type="button">
+            <kbd>E</kbd>
+            <span class="ab-label">Bomb Line</span>
+            <span class="ab-count" id="abBombCount">1</span>
+          </button>
+        </div>
+
+        <div id="modeStatusBar" class="mode-status-bar hidden"></div>
+
+        <div class="match-quick-controls">
+          <button id="quitMatchBtn" class="btn-tiny" type="button">Modes</button>
+          <button id="restartMatchBtn" class="btn-tiny" type="button">Restart</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- POST-MATCH DIALOG -->
+    <div id="resultOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+      <div class="modal-card result-card">
+        <span class="kicker" id="resultKicker">Match complete</span>
+        <h2 id="resultTitle">Victory</h2>
+        <div class="result-scores">
+          <div class="r-col p1">
+            <span id="resP0Name">Player 1</span>
+            <strong id="resP0Score">0</strong>
+            <small id="resP0Meta">0 boxes</small>
+          </div>
+          <span class="vs-tag">—</span>
+          <div class="r-col p2">
+            <span id="resP1Name">Player 2</span>
+            <strong id="resP1Score">0</strong>
+            <small id="resP1Meta">0 boxes</small>
+          </div>
+        </div>
+        <div class="result-stats" id="resultStats"></div>
+        <div class="result-actions">
+          <button id="rematchBtn" class="btn-primary btn-block" type="button">Rematch →</button>
+          <button id="resultModesBtn" class="btn-secondary btn-block" type="button">Modes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
