@@ -78,9 +78,12 @@ export class BoardRenderer {
 
     if (!this.geometry) return;
     const b = this.geometry.bounds;
-    const pad = Math.max(24, Math.min(rect.width, rect.height) * 0.065);
+    const isCompact = rect.width < 480;
+    const pad = isCompact
+      ? Math.max(18, Math.min(rect.width, rect.height) * 0.048)
+      : Math.max(24, Math.min(rect.width, rect.height) * 0.065);
     const availW = Math.max(140, rect.width - pad * 2);
-    const availH = Math.max(120, rect.height - pad * 2);
+    const availH = Math.max(140, rect.height - pad * 2);
     this.scale = Math.min(availW / b.width, availH / b.height);
     const drawnW = b.width * this.scale;
     const drawnH = b.height * this.scale;
@@ -309,7 +312,9 @@ export class BoardRenderer {
     const b = this.geometry.bounds;
     const tl = this.toScreen(b.minX, b.minY);
     const br = this.toScreen(b.maxX, b.maxY);
-    const pad = Math.max(20, this.scale * 0.34);
+    const maxPadX = Math.max(10, Math.min(tl.x, this.width - br.x) - 2);
+    const maxPadY = Math.max(10, Math.min(tl.y, this.height - br.y) - 2);
+    const pad = Math.max(12, Math.min(maxPadX, maxPadY, this.scale * 0.34));
     this._roundRect(ctx, tl.x - pad, tl.y - pad, br.x - tl.x + pad * 2, br.y - tl.y + pad * 2, 16);
     ctx.fillStyle = pal.tray;
     ctx.fill();
