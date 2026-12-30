@@ -5,6 +5,7 @@ import { createMatchState, applyMove, getLegalEdges } from '../shared/rules.js';
 import { chooseBotMove } from '../shared/ai.js';
 import { GameRoom } from '../server/GameRoom.js';
 import { createGameServer } from '../server.js';
+import { normalizeRoomCode } from '../public/js/transport.js';
 
 test('square geometry produces canonical edge & cell counts', () => {
   const g5 = buildSquareGeometry(5);
@@ -136,6 +137,13 @@ test('GameRoom handles full lobby ready & turn enforcement', () => {
   const ok = room.handleMove('p0', { edgeId: 'h:0:0' });
   assert.equal(ok.ok, true);
   assert.equal(ok.state.turn, 1);
+});
+
+test('normalizeRoomCode handles raw codes, hashes, whitespace, and invite URLs', () => {
+  assert.equal(normalizeRoomCode('abcde'), 'ABCDE');
+  assert.equal(normalizeRoomCode(' #jxa68 '), 'JXA68');
+  assert.equal(normalizeRoomCode('https://connect-the-dots-slop.pages.dev/?room=k7m2p'), 'K7M2P');
+  assert.equal(normalizeRoomCode('https://connect-the-dots-slop.pages.dev/?foo=1&room=Z9X4C'), 'Z9X4C');
 });
 
 test('HTTP server serves /api/health and static files cleanly', async () => {

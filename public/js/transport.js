@@ -11,7 +11,14 @@
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const TRYSTERO_MQTT_URL = 'https://esm.sh/trystero@0.21.0/mqtt';
 const JOIN_RETRY_MS = 900;
-const JOIN_TIMEOUT_MS = 10000;
+const JOIN_TIMEOUT_MS = 15000;
+
+export function normalizeRoomCode(raw) {
+  const s = String(raw || '').trim();
+  const urlMatch = s.match(/[?&]room=([A-Za-z0-9]+)/i);
+  const candidate = urlMatch ? urlMatch[1] : s;
+  return candidate.toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
 
 function randomId(prefix = 'p') {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -365,9 +372,9 @@ export class P2pTransport {
       return;
     }
 
-    if (msg.type === 'join_room' && !this.isHost) {
+    if (msg.type === 'join_room') {
       this._cleanupRoom();
-      const code = String(msg.code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const code = normalizeRoomCode(msg.code);
       if (code.length < 4) {
         this._emit('message', { type: 'error', code: 'INVALID_CODE', message: 'Enter a valid 5-character room code.' });
         return;

@@ -4,7 +4,7 @@ import { buildGeometry } from '/shared/boardMath.js';
 import { chooseBotMove } from '/shared/ai.js';
 import { BoardRenderer } from './renderer.js';
 import { SoundEngine } from './audio.js';
-import { createTransport } from './transport.js';
+import { createTransport, normalizeRoomCode } from './transport.js';
 
 const MODE_HINTS = {
   classic: 'Tap an edge. Close a box to score and take another turn.',
@@ -730,16 +730,22 @@ function syncLobbyUI(room) {
 transport.on('status', (s) => setStatusPill(s));
 transport.on('message', (msg) => {
   if (msg.type === 'error') {
+    els.joinRoomBtn.disabled = false;
+    els.joinRoomBtn.textContent = 'Join';
     showToast(msg.message || 'Action failed', 3200);
     return;
   }
   if (msg.type === 'room_closed') {
+    els.joinRoomBtn.disabled = false;
+    els.joinRoomBtn.textContent = 'Join';
     showToast(msg.message || 'Room closed', 3600);
     leaveOnlineRoom();
     showScreen('selector');
     return;
   }
   if (msg.type === 'joined_room') {
+    els.joinRoomBtn.disabled = false;
+    els.joinRoomBtn.textContent = 'Join';
     localSeat = msg.seat;
     isOnlineMatch = true;
     myReady = false;
@@ -827,14 +833,27 @@ els.createRoomBtn.addEventListener('click', () => {
   transport.send({ type: 'create_room', name, mode: selectedModeId, gridSize: selectedGridSize, timerSec: 35 });
 });
 
-els.joinRoomBtn.addEventListener('click', () => {
-  const code = els.joinCodeInput.value.trim().toUpperCase();
+function submitJoinCode() {
+  const code = normalizeRoomCode(els.joinCodeInput.value);
   if (code.length < 4) {
     showToast('Enter a valid 5-character room code');
     return;
   }
   const name = sanitizeName(els.playerNameInput.value || 'Player 2');
+  try { localStorage.setItem('dots-name', name); } catch {}
+  els.joinCodeInput.value = code;
+  els.joinRoomBtn.disabled = true;
+  els.joinRoomBtn.textContent = 'Joining…';
+  showToast(`Connecting to room ${code}…`, 3500);
   transport.send({ type: 'join_room', code, name });
+}
+
+els.joinRoomBtn.addEventListener('click', submitJoinCode);
+els.joinCodeInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    submitJoinCode();
+  }
 });
 
 els.readyBtn.addEventListener('click', () => {
