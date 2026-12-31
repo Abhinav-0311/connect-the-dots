@@ -409,28 +409,28 @@ h1, h2, h3, .brand-title, .hero-heading, .mode-title {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  text-decoration: none;
   min-height: 44px;
-  padding: 0 26px;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 2.5px solid var(--ink);
-  color: var(--ink);
-  font-family: 'Instrument Sans', sans-serif;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  box-shadow: var(--shadow-offset);
-  transition: border-color 120ms ease, transform 90ms ease;
+  max-width: 100%;
+  padding: 8px 20px;
+  border: 1px solid #c9c1b4;
+  border-radius: 8px;
+  background: #fdfbf7;
+  color: #111215;
+  font: 750 12px/1.25 system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 140ms ease, border-color 140ms ease;
 }
-.more-games-btn:hover,
+
+.more-games-btn:hover {
+  border-color: #dc5525;
+  background: #fff0e7;
+}
+
 .more-games-btn:focus-visible {
-  border-color: var(--orange);
-  color: var(--orange);
-}
-.more-games-btn:active {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 var(--ink);
+  outline: 2px solid #dc5525;
+  outline-offset: 3px;
 }
 
 /* =========================================================
